@@ -49,3 +49,4 @@ def test_run_writes_parquet(tmp_path):
     out_file = run(str(src), str(tmp_path / "out"))
     assert out_file.endswith("stations.parquet")
     assert len(pd.read_parquet(out_file)) == 3
+
