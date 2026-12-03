@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.quality import validate_output
+
 REQUIRED_COLUMNS = [
     "station_id",
     "name",
@@ -38,7 +40,10 @@ def run(source: str, output_dir: str) -> str:
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / "stations.parquet"
-    transform(load(source)).to_parquet(out_file, index=False)
+    # Contrôle qualité avant écriture : une sortie invalide lève pandera.errors.SchemaErrors,
+    # rien n'est écrit et la tâche Airflow échoue (puis retries du manifeste).
+    output = validate_output(transform(load(source)))
+    output.to_parquet(out_file, index=False)
     return str(out_file)
 
 
